@@ -1,0 +1,14 @@
+com.gizliengelleyici.app:string/status_inactive_desc = 0x7f01000c
+com.gizliengelleyici.app:string/status_active_title = 0x7f01000b
+com.gizliengelleyici.app:string/status_active_desc = 0x7f01000a
+com.gizliengelleyici.app:string/error_invalid_number = 0x7f010006
+com.gizliengelleyici.app:string/samsung_reminder = 0x7f010009
+com.gizliengelleyici.app:string/blocked_list_title = 0x7f010002
+com.gizliengelleyici.app:string/remove_button = 0x7f010008
+com.gizliengelleyici.app:string/status_inactive_title = 0x7f01000d
+com.gizliengelleyici.app:string/number_input_hint = 0x7f010007
+com.gizliengelleyici.app:string/empty_list = 0x7f010003
+com.gizliengelleyici.app:string/app_name = 0x7f010001
+com.gizliengelleyici.app:string/enable_protection = 0x7f010004
+com.gizliengelleyici.app:string/error_duplicate_number = 0x7f010005
+com.gizliengelleyici.app:string/add_button = 0x7f010000
