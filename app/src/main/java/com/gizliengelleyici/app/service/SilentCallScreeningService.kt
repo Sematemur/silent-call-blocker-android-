@@ -15,7 +15,8 @@ class SilentCallScreeningService : CallScreeningService() {
         val isIncoming = callDetails.callDirection == Call.Details.DIRECTION_INCOMING
         val incomingNumber = callDetails.handle?.schemeSpecificPart
 
-        val response = when (evaluateCall(isIncoming, incomingNumber, repository::isBlocked)) {
+        val decision = evaluateCall(isIncoming, incomingNumber, repository::isBlocked)
+        val response = when (decision) {
             CallScreeningDecision.BLOCK_SILENTLY -> CallResponse.Builder()
                 .setDisallowCall(true)
                 .setRejectCall(true)
@@ -27,5 +28,10 @@ class SilentCallScreeningService : CallScreeningService() {
         }
 
         respondToCall(callDetails, response)
+
+        if (decision == CallScreeningDecision.BLOCK_SILENTLY) {
+            // Samsung One UI may still write a blocked call entry despite setSkipCallLog(true).
+            CallLogCleanupJobService.schedule(this)
+        }
     }
 }

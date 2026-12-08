@@ -11,9 +11,16 @@ object CallLogMatcher {
     ): List<Long> {
         val normalizedTarget = PhoneNumberNormalizer.normalize(targetRaw)
         if (normalizedTarget.isEmpty()) return emptyList()
-        val targetSet = setOf(normalizedTarget)
+        return findMatchingCallIdsForSet(entries, setOf(normalizedTarget))
+    }
+
+    fun findMatchingCallIdsForSet(
+        entries: List<Pair<Long, String?>>,
+        blockedNormalized: Set<String>
+    ): List<Long> {
+        if (blockedNormalized.isEmpty()) return emptyList()
         return entries
-            .filter { (_, number) -> PhoneNumberNormalizer.matches(number, targetSet) }
+            .filter { (_, number) -> PhoneNumberNormalizer.matches(number, blockedNormalized) }
             .map { (id, _) -> id }
     }
 }
@@ -23,6 +30,16 @@ class CallLogCleaner(private val contentResolver: ContentResolver) {
      * Deletes all past CallLog entries matching [targetRaw] and returns how many were removed.
      */
     fun deletePastCalls(targetRaw: String): Int {
+        val normalized = PhoneNumberNormalizer.normalize(targetRaw)
+        if (normalized.isEmpty()) return 0
+        return deletePastCallsForSet(setOf(normalized))
+    }
+
+    /**
+     * Deletes all CallLog entries matching any normalized number in [blockedNormalized].
+     */
+    fun deletePastCallsForSet(blockedNormalized: Set<String>): Int {
+        if (blockedNormalized.isEmpty()) return 0
         val entries = mutableListOf<Pair<Long, String?>>()
         val projection = arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER)
         contentResolver.query(
@@ -39,7 +56,7 @@ class CallLogCleaner(private val contentResolver: ContentResolver) {
             }
         }
 
-        val idsToDelete = CallLogMatcher.findMatchingCallIds(entries, targetRaw)
+        val idsToDelete = CallLogMatcher.findMatchingCallIdsForSet(entries, blockedNormalized)
         var deletedCount = 0
         for (id in idsToDelete) {
             deletedCount += contentResolver.delete(
