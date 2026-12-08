@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.gizliengelleyici.app"
     compileSdk = 35
+    buildDir = file("${System.getenv("LOCALAPPDATA")}/Android/gizliengelleyici-build/app")
 
     defaultConfig {
         applicationId = "com.gizliengelleyici.app"
@@ -19,6 +20,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
