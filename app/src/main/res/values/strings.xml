@@ -5,11 +5,14 @@
     <string name="status_inactive_title">Arayan Kimliği Rolü Gerekli</string>
     <string name="status_inactive_desc">Aramaları Son Aramalar\'a düşmeden engellemek için uygulamaya Arayan Kimliği ve Spam rolünü verin.</string>
     <string name="enable_protection">Korumayı Etkinleştir</string>
+    <string name="role_fallback_toast">Açılan ekranda \"Arayan kimliği ve spam uygulaması\" bölümünden Gizli Engelleyici\'yi seçin.</string>
     <string name="number_input_hint">Numara yazın (Örn: 0532 123 45 67)</string>
     <string name="add_button">OK / Engelle</string>
     <string name="remove_button">Kaldır</string>
     <string name="error_invalid_number">Geçerli bir telefon numarası girin.</string>
     <string name="error_duplicate_number">Bu numara zaten engelli listesinde.</string>
+    <string name="past_calls_deleted">%1$d geçmiş arama kaydı silindi.</string>
+    <string name="call_log_permission_denied">Geçmiş aramaları silmek için Arama Kaydı izni gerekli. İzin açılmıyorsa: Uygulama Bilgileri &gt; sağ üst 3 nokta &gt; Kısıtlı ayarlara izin ver.</string>
     <string name="samsung_reminder">Önemli: Numaranın Son Aramalar\'da görünmemesi için Samsung Telefon uygulamasındaki engellemeyi kaldırın; yalnızca buradan engelleyin.</string>
     <string name="blocked_list_title">Engelli Numaralar</string>
     <string name="empty_list">Henüz engellenen numara yok.</string>

@@ -1,12 +1,16 @@
 package com.gizliengelleyici.app
 
+import android.Manifest
 import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -16,8 +20,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import com.gizliengelleyici.app.data.AddNumberResult
 import com.gizliengelleyici.app.data.BlocklistRepository
+import com.gizliengelleyici.app.data.CallLogCleaner
 import com.gizliengelleyici.app.data.SharedPreferencesKeyValueStore
 
 /**
@@ -33,8 +39,10 @@ class MainActivity : Activity() {
     private lateinit var statusDesc: TextView
     private lateinit var enableButton: Button
     private lateinit var numberInput: EditText
-    private lateinit var errorText: TextView
+    private lateinit var feedbackText: TextView
     private lateinit var listContainer: LinearLayout
+
+    private var pendingCleanNumber: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +65,28 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_CODE_ROLE) {
             refreshRoleStatus()
+            if (!roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+                openDefaultAppsSettingsFallback()
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CODE_CALL_LOG) {
+            val target = pendingCleanNumber
+            pendingCleanNumber = null
+            if (hasCallLogPermission()) {
+                if (target != null) {
+                    cleanPastCalls(target)
+                }
+            } else {
+                showFeedback(getString(R.string.call_log_permission_denied), isError = true)
+            }
         }
     }
 
@@ -140,12 +170,11 @@ class MainActivity : Activity() {
         inputRow.addView(addButton, addParams)
         root.addView(inputRow, topMargin(14))
 
-        errorText = TextView(this).apply {
+        feedbackText = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#B91C1C"))
             visibility = View.GONE
         }
-        root.addView(errorText, topMargin(4))
+        root.addView(feedbackText, topMargin(4))
 
         val listHeader = TextView(this).apply {
             text = getString(R.string.blocked_list_title)
@@ -168,18 +197,54 @@ class MainActivity : Activity() {
         when (repository.addNumber(raw)) {
             AddNumberResult.ADDED -> {
                 numberInput.setText("")
-                errorText.visibility = View.GONE
+                feedbackText.visibility = View.GONE
                 refreshBlockedList()
+                deletePastCallsOrRequestPermission(raw)
             }
             AddNumberResult.INVALID -> {
-                errorText.text = getString(R.string.error_invalid_number)
-                errorText.visibility = View.VISIBLE
+                showFeedback(getString(R.string.error_invalid_number), isError = true)
             }
             AddNumberResult.DUPLICATE -> {
-                errorText.text = getString(R.string.error_duplicate_number)
-                errorText.visibility = View.VISIBLE
+                showFeedback(getString(R.string.error_duplicate_number), isError = true)
+                deletePastCallsOrRequestPermission(raw)
             }
         }
+    }
+
+    private fun deletePastCallsOrRequestPermission(raw: String) {
+        if (hasCallLogPermission()) {
+            cleanPastCalls(raw)
+        } else {
+            pendingCleanNumber = raw
+            requestPermissions(
+                arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG),
+                REQUEST_CODE_CALL_LOG
+            )
+        }
+    }
+
+    private fun cleanPastCalls(raw: String) {
+        try {
+            val deleted = CallLogCleaner(contentResolver).deletePastCalls(raw)
+            if (deleted > 0) {
+                showFeedback(getString(R.string.past_calls_deleted, deleted), isError = false)
+            }
+        } catch (_: SecurityException) {
+            showFeedback(getString(R.string.call_log_permission_denied), isError = true)
+        }
+    }
+
+    private fun hasCallLogPermission(): Boolean {
+        return checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED &&
+            checkSelfPermission(Manifest.permission.WRITE_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun showFeedback(message: String, isError: Boolean) {
+        feedbackText.text = message
+        feedbackText.setTextColor(
+            Color.parseColor(if (isError) "#B91C1C" else "#166534")
+        )
+        feedbackText.visibility = View.VISIBLE
     }
 
     private fun refreshBlockedList() {
@@ -242,9 +307,28 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun requestCallScreeningRole() {
-        if (!roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
-            val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
-            startActivityForResult(intent, REQUEST_CODE_ROLE)
+        if (roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) return
+        try {
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                startActivityForResult(intent, REQUEST_CODE_ROLE)
+                return
+            }
+        } catch (_: Exception) {
+            // Fall through to system default apps settings on OEMs that block RoleManager prompt.
+        }
+        openDefaultAppsSettingsFallback()
+    }
+
+    private fun openDefaultAppsSettingsFallback() {
+        Toast.makeText(this, getString(R.string.role_fallback_toast), Toast.LENGTH_LONG).show()
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        } catch (_: Exception) {
+            val appSettings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
+            }
+            startActivity(appSettings)
         }
     }
 
@@ -269,5 +353,6 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_CODE_ROLE = 1001
+        const val REQUEST_CODE_CALL_LOG = 1002
     }
 }
