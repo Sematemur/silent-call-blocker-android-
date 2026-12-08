@@ -1,0 +1,16 @@
+R_DEF: Internal format may change without notice
+local
+string add_button
+string app_name
+string blocked_list_title
+string empty_list
+string enable_protection
+string error_duplicate_number
+string error_invalid_number
+string number_input_hint
+string remove_button
+string samsung_reminder
+string status_active_desc
+string status_active_title
+string status_inactive_desc
+string status_inactive_title
