@@ -3,6 +3,8 @@
 Sizi rahatsız eden kişilerin telefonunuzda engellenmesine rağmen **Son Aramalar (Arama Kaydı)** listesinde görünmeye devam etmesini engellemek için geliştirilmiş, **yalnızca Android** kullanıcılarına yönelik ultra hafif bir çağrı engelleme uygulamasıdır.
 
 > **Platform Notu:** Bu proje **yalnızca Android 10 (API 29) ve üzeri** cihazlar için yapılmıştır. iOS (iPhone) işletim sistemi üçüncü parti uygulamaların sistem arama kaydına erişmesine veya kayıt gizlemesine izin vermediği için iOS desteği yoktur.
+>
+> **Geliştirme Durumu:** Arayüz geliştirmesi devam etmektedir.
 
 ---
 
