@@ -5,9 +5,8 @@
     <string name="status_inactive_title">Arayan Kimliği Rolü Gerekli</string>
     <string name="status_inactive_desc">Aramaları Son Aramalar\'a düşmeden engellemek için uygulamaya Arayan Kimliği ve Spam rolünü verin.</string>
     <string name="enable_protection">Korumayı Etkinleştir</string>
-    <string name="number_input_label">Engellenecek Numara</string>
-    <string name="number_input_placeholder">Örn: 0532 123 45 67</string>
-    <string name="add_button">Engelle</string>
+    <string name="number_input_hint">Numara yazın (Örn: 0532 123 45 67)</string>
+    <string name="add_button">OK / Engelle</string>
     <string name="remove_button">Kaldır</string>
     <string name="error_invalid_number">Geçerli bir telefon numarası girin.</string>
     <string name="error_duplicate_number">Bu numara zaten engelli listesinde.</string>
